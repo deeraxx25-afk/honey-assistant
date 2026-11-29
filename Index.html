@@ -1,0 +1,222 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>HONEY AI</title>
+
+<style>
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  background: #030914;
+  color: #00d9ff;
+  font-family: Arial, sans-serif;
+  text-align: center;
+}
+
+header {
+  padding: 25px;
+  font-size: 28px;
+  letter-spacing: 5px;
+  text-shadow: 0 0 15px #00d9ff;
+}
+
+.status {
+  color: #80eaff;
+  font-size: 13px;
+}
+
+.core {
+  width: 190px;
+  height: 190px;
+  border: 3px solid #00d9ff;
+  border-radius: 50%;
+  margin: 65px auto 35px;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  box-shadow: 0 0 25px #008cff,
+              inset 0 0 25px #008cff;
+  animation: pulse 2s infinite;
+}
+
+.core span {
+  font-size: 55px;
+}
+
+@keyframes pulse {
+  50% {
+    box-shadow: 0 0 45px #00d9ff,
+                inset 0 0 35px #008cff;
+  }
+}
+
+button {
+  background: #00cfff;
+  color: #00111c;
+  border: none;
+  padding: 15px 25px;
+  border-radius: 30px;
+  font-size: 16px;
+  font-weight: bold;
+  margin: 10px;
+}
+
+#output {
+  margin: 30px 20px;
+  padding: 20px;
+  min-height: 90px;
+  border: 1px solid #007eaa;
+  border-radius: 12px;
+  color: white;
+  line-height: 1.6;
+}
+
+input {
+  width: 65%;
+  padding: 13px;
+  background: #091a2b;
+  border: 1px solid #00d9ff;
+  border-radius: 20px;
+  color: white;
+}
+
+footer {
+  margin-top: 45px;
+  font-size: 12px;
+  color: #668899;
+}
+</style>
+  <link rel="manifest" href="manifest.json">
+</head>
+
+<body>
+
+<header>H.O.N.E.Y</header>
+<div class="status" id="status">SYSTEM ONLINE</div>
+
+<div class="core">
+  <span>◉</span>
+</div>
+
+<h3>HOW CAN I HELP YOU?</h3>
+
+<button onclick="listen()">🎙 SPEAK</button>
+
+<div id="output">
+  Hello! I am HONEY. Your AI assistant is ready.
+</div>
+
+<input id="message" placeholder="Type your message...">
+<button onclick="sendMessage()">SEND</button>
+
+<footer>HONEY AI • PERSONAL ASSISTANT</footer>
+
+<script>
+function speak(text) {
+  if (!("speechSynthesis" in window)) return;
+
+  window.speechSynthesis.cancel();
+
+  let speech = new SpeechSynthesisUtterance(text);
+  speech.lang = "en-IN";
+  speech.rate = 1;
+
+  window.speechSynthesis.speak(speech);
+}
+
+function reply(text) {
+  document.getElementById("output").innerText = text;
+  speak(text);
+}
+
+
+function sendMessage() {
+    let message = document.getElementById("message")
+        .value.trim().toLowerCase();
+
+    if (!message) return;
+
+    document.getElementById("message").value = "";
+
+    if (message.includes("hello")) {
+        reply("Hello sir! HONEY is online.");
+
+    } else if (message.includes("your name")) {
+        reply("I am HONEY, your personal assistant.");
+
+    } else if (message.includes("time")) {
+        reply("The time is " + new Date().toLocaleTimeString());
+
+    } else if (message.includes("date")) {
+        reply("Today is " + new Date().toLocaleDateString());
+
+    } else if (message.includes("open youtube")) {
+        reply("Opening YouTube.");
+        window.open("https://www.youtube.com", "_blank");
+
+    } else if (message.includes("open google")) {
+        reply("Opening Google.");
+        window.open("https://www.google.com", "_blank");
+
+    } else if (message.startsWith("search for ")) {
+        let query = message.replace("search for ", "");
+        reply("Searching Google for " + query);
+        window.open(
+            "https://www.google.com/search?q=" + encodeURIComponent(query),
+            "_blank"
+        );
+
+    } else {
+        reply("I heard you say " + message +
+            ". I am ready for another command.");
+    }
+}
+function listen() {
+  const SpeechRecognition =
+    window.SpeechRecognition ||
+    window.webkitSpeechRecognition;
+
+  if (!SpeechRecognition) {
+    reply("Voice recognition is not supported in this browser.");
+    return;
+  }
+
+  const recognition = new SpeechRecognition();
+  recognition.lang = "en-IN";
+  recognition.interimResults = false;
+
+  document.getElementById("status").innerText = "LISTENING...";
+
+  recognition.onresult = function(event) {
+    let text = event.results[0][0].transcript;
+    document.getElementById("message").value = text;
+    sendMessage();
+  };
+
+  recognition.onerror = function() {
+    document.getElementById("status").innerText = "VOICE ERROR";
+  };
+
+  recognition.onend = function() {
+    document.getElementById("status").innerText = "SYSTEM ONLINE";
+  };
+
+  recognition.start();
+}
+</script>
+<script>
+if ("serviceWorker" in navigator) {
+  window.addEventListener("load", () => {
+    navigator.serviceWorker.register("./service-worker.js")
+      .then(() => console.log("HONEY offline support ready"))
+      .catch(error => console.log(error));
+  });
+}
+</script>
+</body>
+</html>
